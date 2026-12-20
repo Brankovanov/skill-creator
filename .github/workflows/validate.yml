@@ -1,0 +1,49 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validation dependency
+        run: python -m pip install -r tools/validate-skills/requirements.txt
+      - name: Test validator
+        run: python -m unittest discover -s tools/validate-skills -p "test_*.py" -v
+      - name: Validate skills and template
+        run: python tools/validate-skills/validate.py --skill packages/templates/skill-template
+      - name: Detect catalogue
+        id: catalogue
+        run: |
+          if [ -e apps/skills-library ]; then
+            if [ ! -f apps/skills-library/package.json ] || [ ! -f apps/skills-library/package-lock.json ]; then
+              echo "::error::Catalogue exists but package.json or package-lock.json is missing."
+              exit 1
+            fi
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: ${{ steps.catalogue.outputs.present == 'true' }}
+        with:
+          node-version: "24"
+      - name: Build catalogue
+        if: ${{ steps.catalogue.outputs.present == 'true' }}
+        run: |
+          npm ci --prefix apps/skills-library
+          npm run test:catalogue --prefix apps/skills-library
+          npm test --prefix apps/skills-library -- --watch=false
+          npm run build --prefix apps/skills-library
+      - name: Report catalogue not yet available
+        if: ${{ steps.catalogue.outputs.present == 'false' }}
+        run: echo "Catalogue build skipped; the application has not been added."
