@@ -1,0 +1,7 @@
+{
+  "targetPlatforms": ["GitHub Copilot", "Claude Code", "ChatGPT"],
+  "categories": {
+    "skill-creator": "Skill development",
+    "conventional-commit-message": "Developer workflow"
+  }
+}

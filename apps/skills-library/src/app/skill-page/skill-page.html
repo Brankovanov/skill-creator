@@ -1,0 +1,95 @@
+<div class="skill-page">
+  <div class="page-marker"><span>SYS / 003</span><span>ROOT / SKILLS / DETAILS</span></div>
+  <a class="back-link" routerLink="/skills">← RETURN TO DIRECTORY</a>
+
+  @if (state(); as view) {
+    @if (view.status === 'loading') {
+      <p class="message" role="status">&gt; LOADING SKILL_</p>
+    } @else if (view.status === 'not-found') {
+      <div class="message" role="alert"><strong>SKILL NOT FOUND</strong><p>This skill is not in the catalogue.</p></div>
+    } @else if (view.status === 'error') {
+      <div class="message" role="alert"><strong>SKILL UNAVAILABLE</strong><p>{{ view.message }}</p><p>Check that catalogue assets were generated and reload the page.</p></div>
+    } @else {
+      <header class="skill-heading">
+        <p class="eyebrow">[ {{ view.data.summary.category }} ]</p>
+        <h1>{{ view.data.summary.name }}<span>_</span></h1>
+        <p>{{ view.data.summary.description }}</p>
+        <div class="metadata">
+          <span>VERSION <strong>{{ view.data.summary.version }}</strong></span>
+          <span>UPDATED <strong>{{ view.data.summary.updated || 'NOT PROVIDED' }}</strong></span>
+        </div>
+        <div class="actions">
+          <button type="button" class="button primary" (click)="showFile('SKILL.md')">VIEW SKILL.MD ↓</button>
+          <a class="button secondary" [href]="view.data.summary.archive" [download]="view.data.summary.name + '.zip'">DOWNLOAD ZIP ↓</a>
+          @if (view.data.summary.sourceUrl; as sourceUrl) {
+            <a class="button secondary" [href]="sourceUrl" target="_blank" rel="noopener noreferrer">VIEW SOURCE ↗</a>
+          } @else {
+            <span class="button disabled" aria-disabled="true">SOURCE UNAVAILABLE</span>
+          }
+        </div>
+        @if (!view.data.summary.sourceUrl) { <p class="source-note">GitHub source links are not configured for this build.</p> }
+      </header>
+
+      <div class="detail-grid">
+        <div class="detail-content">
+          <section class="detail-section" aria-labelledby="purpose-title">
+            <p class="section-label">[ 01 / OVERVIEW ]</p>
+            <h2 id="purpose-title">Purpose</h2>
+            <p>{{ view.data.summary.description }}</p>
+            <h3>Activation conditions</h3>
+            <p>{{ activation(view.data.summary.description) }}</p>
+          </section>
+          <section class="detail-section" aria-labelledby="capabilities-title">
+            <p class="section-label">[ 02 / WORKFLOW ]</p>
+            <h2 id="capabilities-title">Capabilities</h2>
+            @if (capabilities(); as content) { <pre>{{ content }}</pre> }
+            @else { <p>See SKILL.md for the full workflow and capabilities.</p> }
+          </section>
+          <section class="detail-section" aria-labelledby="boundaries-title">
+            <p class="section-label">[ 03 / BOUNDARIES ]</p>
+            <h2 id="boundaries-title">Permissions &amp; restrictions</h2>
+            @if (boundaries(); as content) { <pre>{{ content }}</pre> }
+            @else { <p>No dedicated boundary section was found. Review SKILL.md before use.</p> }
+          </section>
+          <section class="detail-section" aria-labelledby="compatibility-title">
+            <p class="section-label">[ 04 / COMPATIBILITY ]</p>
+            <h2 id="compatibility-title">Platform targets</h2>
+            <p>{{ view.data.summary.compatibility || 'No specific environment requirements declared.' }}</p>
+            <div class="platforms">@for (target of view.data.summary.platforms; track target.name) { <span>{{ target.name }} / UNTESTED</span> }</div>
+            <p class="disclaimer">Targets are not verified compatibility. Discovery, permissions, and runtime behaviour vary by host.</p>
+          </section>
+          <section class="detail-section" aria-labelledby="history-title">
+            <p class="section-label">[ 05 / HISTORY ]</p>
+            <h2 id="history-title">Version history</h2>
+            @if (history(); as file) {
+              @if (file.text !== null) { <pre>{{ file.text }}</pre> }
+              @else { <p>The history file is available in the ZIP archive.</p> }
+            } @else { <p>No version history has been provided.</p> }
+          </section>
+        </div>
+
+        <aside class="files-panel" aria-labelledby="files-title">
+          <div class="panel-heading"><span id="files-title">PACKAGE / FILES</span><span>{{ view.data.detail.files.length }} FILES</span></div>
+          <p>Choose a file to inspect. Binary files are available in the ZIP.</p>
+          <ul>
+            @for (file of view.data.detail.files; track file.path) {
+              <li><button type="button" (click)="showFile(file.path)" [attr.aria-pressed]="selectedPath() === file.path">
+                <span>{{ file.path }}</span><span>{{ file.text === null ? 'BIN' : 'TXT' }}</span>
+              </button></li>
+            }
+          </ul>
+        </aside>
+      </div>
+
+      <section id="file-viewer" class="viewer" tabindex="-1" aria-labelledby="viewer-title">
+        @if (selectedFile(); as file) {
+          <div class="panel-heading"><h2 id="viewer-title">FILE / {{ file.path }}</h2><span>READ ONLY</span></div>
+          @if (file.text !== null) { <pre>{{ file.text }}</pre> }
+          @else { <p>This binary file is available in the ZIP archive.</p> }
+        } @else {
+          <h2 id="viewer-title">FILE VIEWER</h2><p>Select a file to inspect.</p>
+        }
+      </section>
+    }
+  }
+</div>

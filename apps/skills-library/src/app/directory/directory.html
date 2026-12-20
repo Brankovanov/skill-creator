@@ -1,0 +1,91 @@
+<div class="catalogue-page">
+  <div class="page-marker"><span>SYS / 002</span><span>ROOT / SKILLS</span></div>
+  <header class="directory-heading">
+    <div>
+      <p class="eyebrow">[ THE COLLECTION ]</p>
+      <h1>SKILL <span>DIRECTORY_</span></h1>
+      <p>Reusable know-how for the agents you work with.</p>
+    </div>
+    @if (state(); as view) {
+      @if (view.status === 'ready') {
+        <div class="count-box"><span>CATALOGUE INDEX</span><strong>{{ view.data.skills.length }}</strong><span>SKILLS AVAILABLE</span></div>
+      }
+    }
+  </header>
+
+  @if (state(); as view) {
+    @if (view.status === 'loading') {
+      <p class="message" role="status">&gt; LOADING CATALOGUE_</p>
+    } @else if (view.status === 'error') {
+      <div class="message error" role="alert">
+        <strong>CATALOGUE UNAVAILABLE</strong>
+        <p>{{ view.message }}</p>
+        <p>Check that catalogue assets were generated and reload the page.</p>
+      </div>
+    } @else {
+      <section class="controls" aria-label="Filter skills">
+        <div class="search-control">
+          <label for="skill-search">SEARCH THE DIRECTORY</label>
+          <div class="input-shell"><span aria-hidden="true">&gt;_</span>
+            <input id="skill-search" #searchInput type="search" placeholder="Search name or description..."
+              [value]="query()" (input)="query.set(searchInput.value)" autocomplete="off">
+          </div>
+        </div>
+        <div class="select-control">
+          <label for="category">CATEGORY</label>
+          <select id="category" #categoryInput [value]="category()" (change)="category.set(categoryInput.value)">
+            <option value="">All categories</option>
+            @for (item of categories(); track item) { <option [value]="item">{{ item }}</option> }
+          </select>
+        </div>
+        <div class="select-control">
+          <label for="platform">TARGET PLATFORM</label>
+          <select id="platform" #platformInput [value]="platform()" (change)="platform.set(platformInput.value)">
+            <option value="">All targets</option>
+            @for (item of view.data.targetPlatforms; track item) { <option [value]="item">{{ item }}</option> }
+          </select>
+        </div>
+        <div class="select-control">
+          <label for="sort">SORT BY</label>
+          <select id="sort" #sortInput [value]="sort()" (change)="sort.set(sortInput.value)">
+            <option value="name">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+            <option value="category">Category</option>
+            <option value="updated">Recently updated</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="listing-meta">
+        <p role="status">SHOWING {{ filtered().length }} OF {{ view.data.skills.length }} SKILLS</p>
+        <button type="button" (click)="reset()">RESET FILTERS ↺</button>
+      </div>
+      <p class="compatibility-note"><span aria-hidden="true">■</span> PLATFORM LABELS ARE TARGETS, NOT VERIFIED COMPATIBILITY.</p>
+      <section class="listing" aria-label="Skills">
+        <div class="listing-header" aria-hidden="true"><span>NAME / DESCRIPTION</span><span>CATEGORY</span><span>VERSION / UPDATED</span><span></span></div>
+        @if (filtered().length === 0) {
+          <p class="empty" role="status">NO SKILLS MATCH THESE FILTERS. TRY A DIFFERENT SEARCH.</p>
+        } @else {
+          <ul>
+            @for (skill of filtered(); track skill.name) {
+              <li>
+                <a class="skill-row" [routerLink]="['/skills', skill.name]">
+                  <div class="skill-primary">
+                    <span class="file-icon" aria-hidden="true">▤</span>
+                    <div><h2>{{ skill.name }}</h2><p>{{ skill.description }}</p>
+                      <div class="platforms">@for (target of skill.platforms; track target.name) { <span>{{ target.name }}</span> }</div>
+                    </div>
+                  </div>
+                  <div class="row-category"><span class="mobile-label">CATEGORY / </span>{{ skill.category }}</div>
+                  <div class="row-version"><span>v{{ skill.version }}</span><small>UPDATED {{ skill.updated || 'NOT PROVIDED' }}</small></div>
+                  <span class="row-arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+      <div class="listing-end"><span>END OF DIRECTORY_</span><span>READ ONLY / REPOSITORY INDEX</span></div>
+    }
+  }
+</div>

@@ -1,0 +1,36 @@
+<a class="skip-link" href="#main-content" (click)="skipToContent($event)">Skip to content</a>
+
+<div class="site-shell">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/" aria-label="AI Skills Library home">
+        <span class="brand-mark" aria-hidden="true">&gt;_</span>
+        <span class="brand-copy">
+          <strong>AI SKILLS</strong>
+          <span>LIBRARY / 8-BIT</span>
+        </span>
+      </a>
+
+      <nav class="navigation" aria-label="Main navigation">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+           ariaCurrentWhenActive="page"><span>01</span> HOME</a>
+        <a routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <span>02</span> DIRECTORY
+        </a>
+      </nav>
+
+      <div class="header-status"><span aria-hidden="true"></span> TARGETS UNTESTED</div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>AI SKILLS LIBRARY <span class="footer-divider">/</span> BUILT FOR CURIOUS MINDS</span>
+      <span>OPEN FORMAT <span class="footer-divider">✳</span> END OF LINE_</span>
+    </div>
+  </footer>
+</div>
